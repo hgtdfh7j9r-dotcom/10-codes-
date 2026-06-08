@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0f1e">
+<title>Manchester PD — 10-Code Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --navy: #0a0f1e;
+    --navy-mid: #0e1628;
+    --navy-light: #152038;
+    --navy-border: #1e2d4a;
+    --silver: #a8b8cc;
+    --silver-bright: #c8d8e8;
+    --silver-dim: #5a7090;
+    --gold: #c8a84b;
+    --gold-dim: #8a6e2e;
+    --green: #00e676;
+    --green-dim: #00a152;
+    --red: #ff1744;
+    --red-dim: #b71c1c;
+    --blue-accent: #1565c0;
+    --blue-bright: #2196f3;
+    --white: #e8f0f8;
+    --font-display: 'Oswald', sans-serif;
+    --font-mono: 'Share Tech Mono', monospace;
+    --font-body: 'Rajdhani', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(21,101,192,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(200,168,75,0.05) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 49px, rgba(30,45,74,0.3) 49px, rgba(30,45,74,0.3) 50px),
+      repeating-linear-gradient(90deg, transparent, transparent 49px, rgba(30,45,74,0.15) 49px, rgba(30,45,74,0.15) 50px);
+  }
+
+  .app-header {
+    background: linear-gradient(180deg, rgba(10,15,30,0.98) 0%, rgba(14,22,40,0.95) 100%);
+    border-bottom: 2px solid var(--gold-dim);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.6);
+  }
+
+  .header-badge { display: flex; align-items: center; gap: 12px; }
+
+  .badge-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--gold-dim) 100%);
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 20px rgba(200,168,75,0.4);
+  }
+
+  .header-text { line-height: 1.1; }
+  .header-dept { font-family: var(--font-display); font-size: 11px; font-weight: 400; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; }
+  .header-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--white); letter-spacing: 1px; }
+
+  .header-search {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--navy-border);
+    border-radius: 6px; padding: 6px 12px;
+    flex: 1; max-width: 280px; margin: 0 16px;
+    transition: border-color 0.2s; position: relative;
+  }
+  .header-search:focus-within { border-color: var(--blue-bright); }
+  .header-search input { background: none; border: none; outline: none; color: var(--white); font-family: var(--font-body); font-size: 14px; width: 100%; font-weight: 500; }
+  .header-search input::placeholder { color: var(--silver-dim); }
+  .search-icon { color: var(--silver-dim); font-size: 16px; }
+
+  .search-results {
+    position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--navy-mid); border: 1px solid var(--navy-border);
+    border-top: none; border-radius: 0 0 8px 8px;
+    max-height: 300px; overflow-y: auto; z-index: 200; display: none;
+  }
+  .search-results.active { display: block; }
+  .search-result-item { padding: 10px 14px; cursor: pointer; display: flex; gap: 12px; align-items: center; border-bottom: 1px solid rgba(30,45,74,0.5); transition: background 0.15s; }
+  .search-result-item:hover { background: var(--navy-light); }
+  .search-result-code { font-family: var(--font-mono); color: var(--gold); font-size: 13px; min-width: 60px; }
+  .search-result-desc { font-size: 14px; color: var(--silver-bright); }
+
+  .nav-bar { display: flex; overflow-x: auto; background: var(--navy-mid); border-bottom: 1px solid var(--navy-border); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-btn { flex-shrink: 0; padding: 12px 18px; background: none; border: none; border-bottom: 3px solid transparent; color: var(--silver-dim); font-family: var(--font-display); font-size: 13px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .nav-btn:hover { color: var(--silver); }
+  .nav-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .screen { display: none; padding: 20px; max-width: 680px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  .flashcard-controls-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; }
+  .deck-info { font-family: var(--font-mono); font-size: 13px; color: var(--silver-dim); }
+  .deck-info span { color: var(--gold); }
+
+  .card-scene { width: 100%; height: 260px; perspective: 1200px; cursor: pointer; margin: 0 auto 20px; user-select: none; }
+  .card-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1); }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; text-align: center; }
+
+  .card-front { background: linear-gradient(135deg, var(--navy-mid) 0%, var(--navy-light) 100%); border: 2px solid var(--navy-border); box-shadow: 0 8px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05); }
+  .card-front::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent); border-radius: 12px 12px 0 0; }
+  .card-back { background: linear-gradient(135deg, #0d1b30 0%, #152038 100%); border: 2px solid var(--blue-accent); box-shadow: 0 8px 40px rgba(0,0,0,0.5), 0 0 40px rgba(21,101,192,0.15); transform: rotateY(180deg); }
+  .card-back::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--blue-bright), transparent); border-radius: 12px 12px 0 0; }
+
+  .card-label { font-family: var(--font-display); font-size: 11px; font-weight: 400; letter-spacing: 3px; text-transform: uppercase; color: var(--silver-dim); margin-bottom: 16px; }
+  .card-code { font-family: var(--font-display); font-size: 64px; font-weight: 700; color: var(--gold); text-shadow: 0 0 30px rgba(200,168,75,0.5); line-height: 1; }
+  .card-hint { margin-top: 20px; font-size: 13px; color: var(--silver-dim); font-family: var(--font-mono); }
+  .card-meaning { font-family: var(--font-display); font-size: 28px; font-weight: 600; color: var(--white); letter-spacing: 0.5px; line-height: 1.3; }
+  .card-code-small { font-family: var(--font-mono); font-size: 14px; color: var(--blue-bright); margin-top: 12px; }
+
+  .mastery-row { display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; }
+  .mastery-btn { flex: 1; max-width: 140px; padding: 10px 6px; border: 1px solid; border-radius: 8px; background: none; font-family: var(--font-display); font-size: 12px; font-weight: 500; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; }
+  .mastery-btn.needs-work { border-color: var(--red-dim); color: var(--red); }
+  .mastery-btn.needs-work:hover, .mastery-btn.needs-work.selected { background: rgba(255,23,68,0.15); }
+  .mastery-btn.learning { border-color: var(--gold-dim); color: var(--gold); }
+  .mastery-btn.learning:hover, .mastery-btn.learning.selected { background: rgba(200,168,75,0.15); }
+  .mastery-btn.mastered { border-color: var(--green-dim); color: var(--green); }
+  .mastery-btn.mastered:hover, .mastery-btn.mastered.selected { background: rgba(0,230,118,0.12); }
+
+  .nav-controls { display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .ctrl-btn { padding: 12px 20px; border-radius: 8px; border: 1px solid var(--navy-border); background: var(--navy-light); color: var(--silver); font-family: var(--font-display); font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+  .ctrl-btn:hover { background: var(--navy-border); color: var(--white); }
+  .ctrl-btn.primary { background: var(--blue-accent); border-color: var(--blue-accent); color: white; }
+  .ctrl-btn.primary:hover { background: var(--blue-bright); border-color: var(--blue-bright); }
+  .ctrl-btn.gold-btn { background: rgba(200,168,75,0.15); border-color: var(--gold-dim); color: var(--gold); }
+  .ctrl-btn.gold-btn:hover { background: rgba(200,168,75,0.25); }
+  .ctrl-btn.danger { background: rgba(255,23,68,0.1); border-color: var(--red-dim); color: var(--red); }
+  .ctrl-btn.danger:hover { background: rgba(255,23,68,0.2); }
+
+  .quiz-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .quiz-score-pill { background: var(--navy-light); border: 1px solid var(--navy-border); border-radius: 20px; padding: 6px 14px; font-family: var(--font-mono); font-size: 13px; color: var(--silver); }
+  .quiz-score-pill span { color: var(--gold); font-weight: bold; }
+  .accuracy-pill { background: rgba(0,230,118,0.1); border: 1px solid var(--green-dim); border-radius: 20px; padding: 6px 14px; font-family: var(--font-mono); font-size: 13px; color: var(--green); }
+
+  .quiz-question-card { background: var(--navy-mid); border: 1px solid var(--navy-border); border-radius: 12px; padding: 24px; margin-bottom: 16px; position: relative; overflow: hidden; }
+  .quiz-question-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--blue-accent), var(--blue-bright)); }
+  .quiz-q-label { font-family: var(--font-mono); font-size: 11px; color: var(--silver-dim); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+  .quiz-q-text { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--white); line-height: 1.2; }
+  .quiz-q-text .highlight { color: var(--gold); }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .quiz-option { padding: 16px 18px; background: var(--navy-light); border: 1px solid var(--navy-border); border-radius: 10px; cursor: pointer; font-family: var(--font-body); font-size: 16px; font-weight: 500; color: var(--silver); transition: all 0.15s; text-align: left; display: flex; align-items: center; gap: 12px; }
+  .quiz-option:hover:not(:disabled) { background: var(--navy-border); color: var(--white); border-color: var(--silver-dim); }
+  .quiz-option .opt-letter { width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.07); border: 1px solid var(--silver-dim); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; color: var(--silver-dim); flex-shrink: 0; transition: all 0.15s; }
+  .quiz-option.correct { background: rgba(0,230,118,0.12); border-color: var(--green); color: var(--green); }
+  .quiz-option.correct .opt-letter { background: var(--green); color: #000; border-color: var(--green); }
+  .quiz-option.incorrect { background: rgba(255,23,68,0.12); border-color: var(--red); color: var(--red); }
+  .quiz-option.incorrect .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+  .quiz-option:disabled { cursor: default; }
+
+  .quiz-feedback { text-align: center; padding: 12px; border-radius: 8px; font-family: var(--font-display); font-size: 18px; font-weight: 600; letter-spacing: 1px; margin-bottom: 16px; display: none; }
+  .quiz-feedback.correct { background: rgba(0,230,118,0.12); color: var(--green); display: block; }
+  .quiz-feedback.incorrect { background: rgba(255,23,68,0.1); color: var(--red); display: block; }
+
+  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+  .stat-card { background: var(--navy-mid); border: 1px solid var(--navy-border); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--accent-color, var(--blue-accent)); }
+  .stat-card.gold { --accent-color: var(--gold); }
+  .stat-card.green { --accent-color: var(--green); }
+  .stat-card.red { --accent-color: var(--red); }
+  .stat-card.blue { --accent-color: var(--blue-bright); }
+  .stat-label { font-family: var(--font-mono); font-size: 10px; color: var(--silver-dim); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 6px; }
+  .stat-value { font-family: var(--font-display); font-size: 36px; font-weight: 700; color: var(--white); line-height: 1; }
+  .stat-card.gold .stat-value { color: var(--gold); }
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.red .stat-value { color: var(--red); }
+  .stat-card.blue .stat-value { color: var(--blue-bright); }
+
+  .progress-section { margin-bottom: 20px; }
+  .progress-label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 12px; color: var(--silver-dim); margin-bottom: 8px; }
+  .progress-bar { height: 8px; background: var(--navy-border); border-radius: 4px; overflow: hidden; display: flex; }
+  .progress-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .fill-green { background: var(--green); }
+  .fill-gold { background: var(--gold); }
+  .fill-red { background: var(--red); }
+
+  .exam-timer { text-align: center; margin-bottom: 20px; }
+  .timer-display { font-family: var(--font-mono); font-size: 48px; color: var(--white); letter-spacing: 4px; }
+  .timer-display.warning { color: var(--gold); animation: pulse 1s infinite; }
+  .timer-display.danger { color: var(--red); animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+  .exam-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .exam-progress-bar { flex: 1; height: 6px; background: var(--navy-border); border-radius: 3px; overflow: hidden; }
+  .exam-progress-fill { height: 100%; background: linear-gradient(90deg, var(--blue-accent), var(--blue-bright)); border-radius: 3px; transition: width 0.3s; }
+  .exam-q-count { font-family: var(--font-mono); font-size: 13px; color: var(--silver-dim); white-space: nowrap; }
+
+  .results-screen { text-align: center; }
+  .results-badge { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-display); }
+  .results-badge.pass { background: radial-gradient(circle, rgba(0,230,118,0.2) 0%, rgba(0,161,82,0.1) 100%); border: 3px solid var(--green); box-shadow: 0 0 40px rgba(0,230,118,0.3); }
+  .results-badge.fail { background: radial-gradient(circle, rgba(255,23,68,0.2) 0%, rgba(183,28,28,0.1) 100%); border: 3px solid var(--red); }
+  .results-pct { font-size: 36px; font-weight: 700; line-height: 1; }
+  .results-label { font-size: 14px; font-weight: 500; letter-spacing: 2px; margin-top: 4px; }
+  .results-badge.pass .results-pct { color: var(--green); }
+  .results-badge.pass .results-label { color: var(--green); }
+  .results-badge.fail .results-pct { color: var(--red); }
+  .results-badge.fail .results-label { color: var(--red); }
+  .results-title { font-family: var(--font-display); font-size: 32px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .results-sub { color: var(--silver-dim); font-size: 15px; margin-bottom: 24px; }
+
+  .review-list { text-align: left; margin-bottom: 20px; }
+  .review-item { background: rgba(255,23,68,0.07); border: 1px solid rgba(255,23,68,0.2); border-radius: 8px; padding: 12px 16px; margin-bottom: 8px; }
+  .review-item-code { font-family: var(--font-mono); color: var(--gold); font-size: 13px; }
+  .review-item-q { font-size: 14px; color: var(--silver-dim); margin: 2px 0; }
+  .review-item-correct { font-size: 14px; color: var(--green); }
+
+  .section-title { font-family: var(--font-display); font-size: 13px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: var(--silver-dim); border-bottom: 1px solid var(--navy-border); padding-bottom: 8px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .section-title::before { content: ''; width: 3px; height: 16px; background: var(--gold); border-radius: 2px; }
+
+  .weak-empty { text-align: center; padding: 40px 20px; color: var(--silver-dim); font-family: var(--font-display); font-size: 18px; letter-spacing: 1px; }
+  .weak-empty .icon { font-size: 48px; margin-bottom: 12px; }
+
+  .export-zone { background: var(--navy-mid); border: 1px dashed var(--navy-border); border-radius: 10px; padding: 20px; margin-bottom: 12px; text-align: center; }
+  .export-zone p { font-size: 14px; color: var(--silver-dim); margin-bottom: 12px; font-family: var(--font-mono); }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--navy-light); border: 1px solid var(--navy-border); border-radius: 8px; padding: 12px 20px; font-family: var(--font-display); font-size: 14px; font-weight: 500; letter-spacing: 1px; color: var(--white); z-index: 999; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), opacity 0.3s; opacity: 0; white-space: nowrap; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast.success { border-color: var(--green-dim); color: var(--green); }
+  .toast.error { border-color: var(--red-dim); color: var(--red); }
+
+  .mode-start { text-align: center; padding: 40px 20px; }
+  .mode-start .big-icon { font-size: 64px; margin-bottom: 16px; }
+  .mode-start h2 { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .mode-start p { color: var(--silver-dim); font-size: 15px; margin-bottom: 28px; }
+  .mode-start .btn-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  .shortcuts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .shortcut-item { display: flex; align-items: center; gap: 10px; background: var(--navy-mid); border: 1px solid var(--navy-border); border-radius: 8px; padding: 10px 14px; }
+  .key-badge { background: var(--navy-light); border: 1px solid var(--silver-dim); border-radius: 4px; padding: 3px 8px; font-family: var(--font-mono); font-size: 12px; color: var(--gold); min-width: 36px; text-align: center; flex-shrink: 0; }
+  .shortcut-desc { font-size: 13px; color: var(--silver); }
+
+  #fileInput { display: none; }
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--navy-border); border-radius: 2px; }
+
+  @media (max-width: 480px) {
+    .header-search { display: none; }
+    .card-code { font-size: 52px; }
+    .card-meaning { font-size: 22px; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-value { font-size: 28px; }
+    .shortcuts-grid { grid-template-columns: 1fr; }
+    .screen { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-badge">
+    <div class="badge-icon"></div>
+    <div class="header-text">
+      <div class="header-dept">Manchester PD</div>
+      <div class="header-title">10-Code Trainer</div>
+    </div>
+  </div>
+  <div class="header-search">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="globalSearch" placeholder="Search codes or keywords…" autocomplete="off">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <button class="nav-btn active" onclick="switchScreen('flashcard')">Flashcards</button>
+  <button class="nav-btn" onclick="switchScreen('quiz')">Quiz</button>
+  <button class="nav-btn" onclick="switchScreen('weak')">Weak Areas</button>
+  <button class="nav-btn" onclick="switchScreen('exam')">Exam</button>
+  <button class="nav-btn" onclick="switchScreen('stats')">Stats</button>
+  <button class="nav-btn" onclick="switchScreen('export')">Export</button>
+</nav>
+
+<div id="screen-flashcard" class="screen active">
+  <div class="flashcard-controls-top">
+    <div class="deck-info">Card <span id="cardIndex">1</span> of <span id="cardTotal">101</span></div>
+    <div class="deck-info" id="cardStatus">—</div>
+  </div>
+  <div class="card-scene" id="cardScene" onclick="flipCard()">
+    <div class="card-inner" id="cardInner">
+      <div class="card-face card-front">
+        <div class="card-label">10-Code</div>
+        <div class="card-code" id="cardCode">10-0</div>
+        <div class="card-hint">Tap to reveal</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="card-label">Meaning</div>
+        <div class="card-meaning" id="cardMeaning">Officer in Trouble</div>
+        <div class="card-code-small" id="cardCodeSmall">10-0</div>
+      </div>
+    </div>
+  </div>
+  <div class="mastery-row">
+    <button class="mastery-btn needs-work" onclick="setMastery('needs_work')">⚠ Needs Work</button>
+    <button class="mastery-btn learning" onclick="setMastery('learning')">📖 Learning</button>
+    <button class="mastery-btn mastered" onclick="setMastery('mastered')">✓ Mastered</button>
+  </div>
+  <div class="nav-controls">
+    <button class="ctrl-btn" onclick="prevCard()">◀ Prev</button>
+    <button class="ctrl-btn gold-btn" onclick="shuffleDeck()">⇌ Shuffle</button>
+    <button class="ctrl-btn" onclick="nextCard()">Next ▶</button>
+  </div>
+</div>
+
+<div id="screen-quiz" class="screen">
+  <div id="quizStart" class="mode-start">
+    <div class="big-icon">🎯</div>
+    <h2>Quiz Mode</h2>
+    <p>Test your knowledge with random multiple-choice questions</p>
+    <div class="btn-row">
+      <button class="ctrl-btn primary" onclick="startQuiz('all')">Full Deck</button>
+      <button class="ctrl-btn gold-btn" onclick="startQuiz('weak')">Weak Areas Only</button>
+    </div>
+  </div>
+  <div id="quizActive" style="display:none;">
+    <div class="quiz-header">
+      <div class="quiz-score-pill">Score: <span id="quizScore">0</span></div>
+      <div class="accuracy-pill" id="quizAccuracyPill">100%</div>
+    </div>
+    <div class="quiz-question-card">
+      <div class="quiz-q-label">Question</div>
+      <div class="quiz-q-text" id="quizQuestion"></div>
+    </div>
+    <div class="quiz-options" id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <div style="text-align:center;display:flex;gap:10px;justify-content:center;">
+      <button class="ctrl-btn" id="quizNextBtn" onclick="nextQuizQuestion()" style="display:none;">Next Question ▶</button>
+      <button class="ctrl-btn danger" onclick="endQuiz()">End Quiz</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-weak" class="screen">
+  <div class="section-title">Weak Areas Study</div>
+  <div id="weakContent"></div>
+</div>
+
+<div id="screen-exam" class="screen">
+  <div id="examStart" class="mode-start">
+    <div class="big-icon">📋</div>
+    <h2>Exam Mode</h2>
+    <p>25 randomized questions · 10-minute time limit · 70% to pass</p>
+    <div class="btn-row">
+      <button class="ctrl-btn primary" onclick="startExam()">Start Exam</button>
+    </div>
+  </div>
+  <div id="examActive" style="display:none;">
+    <div class="exam-timer">
+      <div class="timer-display" id="timerDisplay">10:00</div>
+    </div>
+    <div class="exam-progress">
+      <div class="exam-progress-bar"><div class="exam-progress-fill" id="examProgressFill"></div></div>
+      <div class="exam-q-count" id="examQCount">1 / 25</div>
+    </div>
+    <div class="quiz-question-card">
+      <div class="quiz-q-label">Exam Question</div>
+      <div class="quiz-q-text" id="examQuestion"></div>
+    </div>
+    <div class="quiz-options" id="examOptions"></div>
+    <div class="quiz-feedback" id="examFeedback"></div>
+    <div style="text-align:center;">
+      <button class="ctrl-btn" id="examNextBtn" onclick="nextExamQuestion()" style="display:none;">Next ▶</button>
+    </div>
+  </div>
+  <div id="examResults" style="display:none;"></div>
+</div>
+
+<div id="screen-stats" class="screen">
+  <div class="section-title">Statistics Dashboard</div>
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="stat-label">Total Cards</div><div class="stat-value" id="statTotal">101</div></div>
+    <div class="stat-card green"><div class="stat-label">Mastered</div><div class="stat-value" id="statMastered">0</div></div>
+    <div class="stat-card gold"><div class="stat-label">Learning</div><div class="stat-value" id="statLearning">0</div></div>
+    <div class="stat-card red"><div class="stat-label">Needs Work</div><div class="stat-value" id="statNeeds">0</div></div>
+    <div class="stat-card blue"><div class="stat-label">Quiz Accuracy</div><div class="stat-value" id="statAccuracy">—</div></div>
+    <div class="stat-card"><div class="stat-label">Quizzes Taken</div><div class="stat-value" id="statQuizzes">0</div></div>
+    <div class="stat-card gold"><div class="stat-label">Current Streak</div><div class="stat-value" id="statStreak">0</div></div>
+    <div class="stat-card green"><div class="stat-label">Best Streak</div><div class="stat-value" id="statBestStreak">0</div></div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-label"><span>Mastery Progress</span><span id="masteryPct">0%</span></div>
+    <div class="progress-bar">
+      <div class="progress-fill fill-green" id="progressMastered" style="width:0%"></div>
+      <div class="progress-fill fill-gold" id="progressLearning" style="width:0%"></div>
+      <div class="progress-fill fill-red" id="progressNeeds" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="section-title">Keyboard Shortcuts</div>
+  <div class="shortcuts-grid">
+    <div class="shortcut-item"><span class="key-badge">Space</span><span class="shortcut-desc">Flip card</span></div>
+    <div class="shortcut-item"><span class="key-badge">←</span><span class="shortcut-desc">Previous card</span></div>
+    <div class="shortcut-item"><span class="key-badge">→</span><span class="shortcut-desc">Next card</span></div>
+    <div class="shortcut-item"><span class="key-badge">S</span><span class="shortcut-desc">Shuffle deck</span></div>
+    <div class="shortcut-item"><span class="key-badge">Q</span><span class="shortcut-desc">Quiz mode</span></div>
+    <div class="shortcut-item"><span class="key-badge">F</span><span class="shortcut-desc">Flashcard mode</span></div>
+  </div>
+  <div style="text-align:center;">
+    <button class="ctrl-btn danger" onclick="resetStats()">Reset All Stats</button>
+  </div>
+</div>
+
+<div id="screen-export" class="screen">
+  <div class="section-title">Export / Import Progress</div>
+  <div class="export-zone">
+    <p>Save your mastery levels, stats, and streaks to a JSON file</p>
+    <button class="ctrl-btn primary" onclick="exportProgress()">⬇ Export Progress</button>
+  </div>
+  <div class="export-zone">
+    <p>Restore progress from a previously exported JSON file</p>
+    <button class="ctrl-btn gold-btn" onclick="document.getElementById('fileInput').click()">⬆ Import Progress</button>
+    <input type="file" id="fileInput" accept=".json" onchange="importProgress(event)">
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const CODES = [
+  {code:'10-0',meaning:'Officer in Trouble'},
+  {code:'10-1',meaning:'Proceed To/Arrived at Garage'},
+  {code:'10-2',meaning:'Proceed To/Arrived at HQ'},
+  {code:'10-3',meaning:'Your Location'},
+  {code:'10-4',meaning:'Acknowledgment'},
+  {code:'10-5',meaning:'Discontinue Unauthorized Radio Use'},
+  {code:'10-6',meaning:'Special Detail (Unclassified)'},
+  {code:'10-7',meaning:'Meal Break'},
+  {code:'10-8',meaning:'Personal Relief (Bathroom)'},
+  {code:'10-9',meaning:'All Units Remain Silent'},
+  {code:'10-10',meaning:'Ambulance Requested'},
+  {code:'10-11',meaning:'Wrecker Request (Rotation)'},
+  {code:'10-12',meaning:'Wrecker Request (Owner)'},
+  {code:'10-13',meaning:'Registration Information'},
+  {code:'10-14',meaning:"Operator's License Information"},
+  {code:'10-15',meaning:'Paramedics Needed at HQ'},
+  {code:'10-16',meaning:'Boat/Divers Requested'},
+  {code:'10-17',meaning:'Prisoner Transport (Mass Arrest)'},
+  {code:'10-18',meaning:'Stolen/Wanted Check'},
+  {code:'10-19',meaning:'Repeat Message'},
+  {code:'10-20',meaning:'Building Check'},
+  {code:'10-21',meaning:'Heat Complaints'},
+  {code:'10-22',meaning:'Hazardous Conditions'},
+  {code:'10-23',meaning:'Escorts (Funeral, Etc.)'},
+  {code:'10-24',meaning:'Notifications (Death, Etc.)'},
+  {code:'10-25',meaning:'Disabled Motorist'},
+  {code:'10-26',meaning:'Animal Complaint'},
+  {code:'10-27',meaning:'Animal Body on Roadway'},
+  {code:'10-28',meaning:'Harassment Complaint'},
+  {code:'10-29',meaning:'Lost/Found Property'},
+  {code:'10-30',meaning:'M/V Accident (No Injuries)'},
+  {code:'10-31',meaning:'M/V Accident (Injuries)'},
+  {code:'10-32',meaning:'Boating Accident'},
+  {code:'10-33',meaning:'Aircraft Accident'},
+  {code:'10-34',meaning:'Operating Under Influence'},
+  {code:'10-35',meaning:'M/V Accident (Evading)'},
+  {code:'10-36',meaning:'Other Moving Violations'},
+  {code:'10-37',meaning:'Parking Violations'},
+  {code:'10-38',meaning:'M/V Pursuit in Progress'},
+  {code:'10-39',meaning:'Foot Pursuit in Progress'},
+  {code:'10-40',meaning:'Emergency Evaluation (Committal)'},
+  {code:'10-41',meaning:'Physically Ill Person'},
+  {code:'10-42',meaning:'Accident (Not M/V)'},
+  {code:'10-43',meaning:'Attempted Suicide'},
+  {code:'10-44',meaning:'Mentally Disturbed (EDP)'},
+  {code:'10-45',meaning:'Sudden Death'},
+  {code:'10-46',meaning:'Found Body'},
+  {code:'10-47',meaning:'Bombing'},
+  {code:'10-48',meaning:'Bomb Scare'},
+  {code:'10-49',meaning:'Mobile Computer Message'},
+  {code:'10-50',meaning:'Missing Person'},
+  {code:'10-51',meaning:'Juveniles Left Unattended'},
+  {code:'10-52',meaning:'Juvenile Complaint'},
+  {code:'10-53',meaning:'Indecent Exposure'},
+  {code:'10-54',meaning:'Injury Risk/Impairing Morals'},
+  {code:'10-55',meaning:'Gambling Violation'},
+  {code:'10-56',meaning:'Liquor Violation'},
+  {code:'10-57',meaning:'Narcotics Violation'},
+  {code:'10-58',meaning:'Available to Answer Calls'},
+  {code:'10-59',meaning:'Unavailable to Answer'},
+  {code:'10-60',meaning:'Use Caution'},
+  {code:'10-61',meaning:'Suspicious Person'},
+  {code:'10-62',meaning:'Suspicious Motor Vehicle'},
+  {code:'10-63',meaning:'Fire - Box Alarm'},
+  {code:'10-64',meaning:'Fire - Still Alarm'},
+  {code:'10-65',meaning:"B&E Alarm - Silent"},
+  {code:'10-66',meaning:'B&E Alarm Audible'},
+  {code:'10-67',meaning:'Burglary Complaint'},
+  {code:'10-68',meaning:'Rioting/Looting'},
+  {code:'10-69',meaning:'Hold-Up Alarm'},
+  {code:'10-70',meaning:'Fights/Assaults'},
+  {code:'10-71',meaning:'Breach of Peace'},
+  {code:'10-72',meaning:'Domestic'},
+  {code:'10-73',meaning:'Intoxicated Person'},
+  {code:'10-74',meaning:'Thefts/Shoplifters'},
+  {code:'10-75',meaning:'Fraud, Bad Checks, Etc.'},
+  {code:'10-76',meaning:'Disorderly Group'},
+  {code:'10-77',meaning:'Vandalism Complaint'},
+  {code:'10-78',meaning:'Canine Team Requested'},
+  {code:'10-79',meaning:'Helicopter Requested'},
+  {code:'10-80',meaning:'Stolen Motor Vehicle'},
+  {code:'10-81',meaning:'Escape (Jail, Custody, Etc.)'},
+  {code:'10-82',meaning:'Aggravated Assault'},
+  {code:'10-83',meaning:'Gun'},
+  {code:'10-84',meaning:'Weapon (Knife, Club, Etc.)'},
+  {code:'10-85',meaning:'Purse Snatching Complaint'},
+  {code:'10-86',meaning:'Strong Arm Robbery'},
+  {code:'10-87',meaning:'Armed Robbery'},
+  {code:'10-88',meaning:'Sexual Assault'},
+  {code:'10-89',meaning:'Homicide'},
+  {code:'10-90',meaning:'Gang Activity'},
+  {code:'10-91',meaning:'Call - Chief of Police'},
+  {code:'10-92',meaning:'Call - Field Services Captain'},
+  {code:'10-93',meaning:'Call - Support Services Captain'},
+  {code:'10-94',meaning:'Call - Staff Services Captain'},
+  {code:'10-95',meaning:'Call'},
+  {code:'10-96',meaning:'Arrest Warrant Service'},
+  {code:'10-97',meaning:'Life Star Operation'},
+  {code:'10-98',meaning:'Patrol Unit to Centralize'},
+  {code:'10-99',meaning:'Only One Dispatcher Available'},
+  {code:'10-100',meaning:'Communicable Disease Warning'}
+];
+
+let state = {
+  mastery: {},
+  stats: { quizCorrect:0, quizTotal:0, quizzesTaken:0, currentStreak:0, bestStreak:0, examScores:[] }
+};
+
+let deck = [...CODES];
+let cardIdx = 0;
+let isFlipped = false;
+let quizMode = 'all';
+let quizCurrent = null;
+let examQuestions = [];
+let examIdx = 0;
+let examCorrect = 0;
+let examMissed = [];
+let examTimer = null;
+let examSecondsLeft = 600;
+let examAnswered = false;
+
+function saveState() { try { localStorage.setItem('mpd10_state', JSON.stringify(state)); } catch(e){} }
+function loadState() {
+  try {
+    const s = localStorage.getItem('mpd10_state');
+    if (s) { const p = JSON.parse(s); state.mastery = p.mastery||{}; state.stats = Object.assign(state.stats, p.stats||{}); }
+  } catch(e){}
+}
+
+function switchScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const names = ['flashcard','quiz','weak','exam','stats','export'];
+  const idx = names.indexOf(name);
+  if (idx >= 0) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if (name === 'stats') updateStats();
+  if (name === 'weak') renderWeakAreas();
+}
+
+function renderCard() {
+  const c = deck[cardIdx];
+  document.getElementById('cardCode').textContent = c.code;
+  document.getElementById('cardMeaning').textContent = c.meaning;
+  document.getElementById('cardCodeSmall').textContent = c.code;
+  document.getElementById('cardIndex').textContent = cardIdx+1;
+  document.getElementById('cardTotal').textContent = deck.length;
+  const m = state.mastery[c.code];
+  const labels = {mastered:'✓ Mastered',learning:'📖 Learning',needs_work:'⚠ Needs Work'};
+  document.getElementById('cardStatus').textContent = labels[m]||'— Unrated';
+  document.querySelectorAll('.mastery-btn').forEach(b => b.classList.remove('selected'));
+  if (m==='needs_work') document.querySelector('.mastery-btn.needs-work').classList.add('selected');
+  if (m==='learning') document.querySelector('.mastery-btn.learning').classList.add('selected');
+  if (m==='mastered') document.querySelector('.mastery-btn.mastered').classList.add('selected');
+  isFlipped = false;
+  document.getElementById('cardInner').classList.remove('flipped');
+}
+
+function flipCard() { isFlipped=!isFlipped; document.getElementById('cardInner').classList.toggle('flipped',isFlipped); }
+function nextCard() { cardIdx=(cardIdx+1)%deck.length; renderCard(); }
+function prevCard() { cardIdx=(cardIdx-1+deck.length)%deck.length; renderCard(); }
+
+function shuffleDeck() {
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  cardIdx=0; renderCard(); showToast('Deck shuffled','success');
+}
+
+function setMastery(level) {
+  state.mastery[deck[cardIdx].code]=level; saveState(); renderCard();
+  const msgs={mastered:'Marked as Mastered ✓',learning:'Marked as Learning',needs_work:'Marked as Needs Work'};
+  showToast(msgs[level]);
+}
+
+function buildWeightedDeck() {
+  let w=[];
+  CODES.forEach(c=>{ const m=state.mastery[c.code]; const wt=m==='mastered'?1:m==='learning'?2:4; for(let i=0;i<wt;i++)w.push(c); });
+  return w;
+}
+
+function startQuiz(mode) {
+  quizMode=mode;
+  document.getElementById('quizStart').style.display='none';
+  document.getElementById('quizActive').style.display='block';
+  state.stats.quizzesTaken++; saveState();
+  nextQuizQuestion();
+}
+
+function endQuiz() {
+  document.getElementById('quizActive').style.display='none';
+  document.getElementById('quizStart').style.display='block';
+  showToast('Quiz ended');
+}
+
+function nextQuizQuestion() {
+  document.getElementById('quizNextBtn').style.display='none';
+  document.getElementById('quizFeedback').className='quiz-feedback';
+  const pool=quizMode==='weak'?CODES.filter(c=>state.mastery[c.code]==='needs_work'):buildWeightedDeck();
+  const src=pool.length>=4?pool:CODES;
+  const entry=src[Math.floor(Math.random()*src.length)];
+  quizCurrent=entry;
+  const qType=Math.random()<0.5?'code2meaning':'meaning2code';
+  let qText,correct;
+  if(qType==='code2meaning'){qText=`What does <span class="highlight">${entry.code}</span> mean?`;correct=entry.meaning;}
+  else{qText=`Which code means: <span class="highlight">${entry.meaning}</span>?`;correct=entry.code;}
+  document.getElementById('quizQuestion').innerHTML=qText;
+  const wrong=CODES.filter(c=>c.code!==entry.code).sort(()=>Math.random()-0.5).slice(0,3);
+  let choices=[correct,...wrong.map(c=>qType==='code2meaning'?c.meaning:c.code)].sort(()=>Math.random()-0.5);
+  const letters=['A','B','C','D'];
+  const container=document.getElementById('quizOptions');
+  container.innerHTML='';
+  choices.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-option';
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span>${ch}`;
+    btn.onclick=()=>handleQuizAnswer(ch,correct,btn,container,entry);
+    container.appendChild(btn);
+  });
+  updateQuizScoreDisplay();
+}
+
+function handleQuizAnswer(chosen,correct,btn,container,entry) {
+  container.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  const ok=chosen===correct;
+  btn.classList.add(ok?'correct':'incorrect');
+  if(!ok){
+    container.querySelectorAll('.quiz-option').forEach(b=>{if(b.textContent.trim().substring(1).trim()===correct)b.classList.add('correct');});
+    if(state.mastery[entry.code]!=='mastered')state.mastery[entry.code]='needs_work';
+    state.stats.currentStreak=0;
+  } else {
+    state.stats.currentStreak++;
+    if(state.stats.currentStreak>state.stats.bestStreak)state.stats.bestStreak=state.stats.currentStreak;
+    if(state.mastery[entry.code]!=='mastered')state.mastery[entry.code]='learning';
+  }
+  state.stats.quizTotal++; if(ok)state.stats.quizCorrect++; saveState();
+  const fb=document.getElementById('quizFeedback');
+  fb.className='quiz-feedback '+(ok?'correct':'incorrect');
+  fb.textContent=ok?'✓ Correct!':`✗ Incorrect — ${entry.code}: ${entry.meaning}`;
+  document.getElementById('quizNextBtn').style.display='inline-flex';
+  updateQuizScoreDisplay();
+}
+
+function updateQuizScoreDisplay() {
+  document.getElementById('quizScore').textContent=state.stats.quizCorrect+'/'+state.stats.quizTotal;
+  document.getElementById('quizAccuracyPill').textContent=state.stats.quizTotal>0?Math.round(state.stats.quizCorrect/state.stats.quizTotal*100)+'%':'—';
+}
+
+function renderWeakAreas() {
+  const weak=CODES.filter(c=>state.mastery[c.code]==='needs_work');
+  const container=document.getElementById('weakContent');
+  if(!weak.length){container.innerHTML='<div class="weak-empty"><div class="icon">🏆</div>No weak areas! Keep it up.</div>';return;}
+  let html=`<div class="section-title">${weak.length} Code${weak.length>1?'s':''} Needing Work</div>`;
+  weak.forEach(c=>{html+=`<div class="review-item"><div class="review-item-code">${c.code}</div><div class="review-item-correct">${c.meaning}</div></div>`;});
+  html+=`<div style="text-align:center;margin-top:16px;"><button class="ctrl-btn primary" onclick="switchScreen('quiz');startQuiz('weak')">Quiz Weak Areas</button></div>`;
+  container.innerHTML=html;
+}
+
+function startExam() {
+  examIdx=0;examCorrect=0;examMissed=[];examSecondsLeft=600;examAnswered=false;
+  const shuffled=[...CODES].sort(()=>Math.random()-0.5);
+  examQuestions=shuffled.slice(0,25).map(entry=>{
+    const qType=Math.random()<0.5?'code2meaning':'meaning2code';
+    let qText,correct;
+    if(qType==='code2meaning'){qText=`What does ${entry.code} mean?`;correct=entry.meaning;}
+    else{qText=`Which code means: "${entry.meaning}"?`;correct=entry.code;}
+    const wrong=CODES.filter(c=>c.code!==entry.code).sort(()=>Math.random()-0.5).slice(0,3);
+    const choices=[correct,...wrong.map(c=>qType==='code2meaning'?c.meaning:c.code)].sort(()=>Math.random()-0.5);
+    return{entry,qType,qText,correctAnswer:correct,choices};
+  });
+  document.getElementById('examStart').style.display='none';
+  document.getElementById('examResults').style.display='none';
+  document.getElementById('examActive').style.display='block';
+  if(examTimer)clearInterval(examTimer);
+  examTimer=setInterval(()=>{examSecondsLeft--;updateTimerDisplay();if(examSecondsLeft<=0){clearInterval(examTimer);finishExam();}},1000);
+  renderExamQuestion();
+}
+
+function updateTimerDisplay() {
+  const m=Math.floor(examSecondsLeft/60),s=examSecondsLeft%60;
+  const el=document.getElementById('timerDisplay');
+  el.textContent=`${m}:${s.toString().padStart(2,'0')}`;
+  el.className='timer-display';
+  if(examSecondsLeft<=60)el.classList.add('danger');
+  else if(examSecondsLeft<=180)el.classList.add('warning');
+}
+
+function renderExamQuestion() {
+  examAnswered=false;
+  document.getElementById('examNextBtn').style.display='none';
+  document.getElementById('examFeedback').className='quiz-feedback';
+  const q=examQuestions[examIdx];
+  document.getElementById('examQuestion').textContent=q.qText;
+  document.getElementById('examQCount').textContent=`${examIdx+1} / 25`;
+  document.getElementById('examProgressFill').style.width=`${(examIdx/25)*100}%`;
+  const letters=['A','B','C','D'];
+  const container=document.getElementById('examOptions');
+  container.innerHTML='';
+  q.choices.forEach((ch,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-option';
+    btn.innerHTML=`<span class="opt-letter">${letters[i]}</span>${ch}`;
+    btn.onclick=()=>handleExamAnswer(ch,q,btn,container);
+    container.appendChild(btn);
+  });
+}
+
+function handleExamAnswer(chosen,q,btn,container) {
+  if(examAnswered)return;
+  examAnswered=true;
+  container.querySelectorAll('.quiz-option').forEach(b=>b.disabled=true);
+  const ok=chosen===q.correctAnswer;
+  btn.classList.add(ok?'correct':'incorrect');
+  if(!ok){container.querySelectorAll('.quiz-option').forEach(b=>{if(b.textContent.trim().substring(1).trim()===q.correctAnswer)b.classList.add('correct');});examMissed.push(q);}
+  else examCorrect++;
+  const fb=document.getElementById('examFeedback');
+  fb.className='quiz-feedback '+(ok?'correct':'incorrect');
+  fb.textContent=ok?'✓ Correct!':`✗ Answer: ${q.entry.code} — ${q.entry.meaning}`;
+  document.getElementById('examNextBtn').style.display='inline-flex';
+}
+
+function nextExamQuestion() { examIdx++; if(examIdx>=examQuestions.length)finishExam(); else renderExamQuestion(); }
+
+function finishExam() {
+  clearInterval(examTimer);
+  document.getElementById('examActive').style.display='none';
+  const pct=Math.round(examCorrect/25*100);
+  const pass=pct>=70;
+  state.stats.examScores.push(pct); saveState();
+  let missedHtml='';
+  if(examMissed.length){
+    missedHtml='<div class="section-title" style="margin-top:20px;">Missed Questions</div>';
+    examMissed.forEach(q=>{missedHtml+=`<div class="review-item"><div class="review-item-code">${q.entry.code}</div><div class="review-item-q">${q.qText}</div><div class="review-item-correct">✓ ${q.correctAnswer}</div></div>`;});
+  }
+  const r=document.getElementById('examResults');
+  r.innerHTML=`<div class="results-screen">
+    <div class="results-badge ${pass?'pass':'fail'}"><div class="results-pct">${pct}%</div><div class="results-label">${pass?'PASS':'FAIL'}</div></div>
+    <div class="results-title">${pass?'Exam Passed':'Exam Failed'}</div>
+    <div class="results-sub">${examCorrect} of 25 correct · ${pass?'Above 70% threshold':'Below 70% required to pass'}</div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px;">
+      <button class="ctrl-btn primary" onclick="startExam()">Retry Exam</button>
+      <button class="ctrl-btn" onclick="document.getElementById('examStart').style.display='block';document.getElementById('examResults').style.display='none';">Back</button>
+    </div>${missedHtml}</div>`;
+  r.style.display='block';
+}
+
+function updateStats() {
+  const t={mastered:0,learning:0,needs_work:0};
+  CODES.forEach(c=>{const m=state.mastery[c.code];if(m)t[m]=(t[m]||0)+1;});
+  const total=CODES.length;
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statMastered').textContent=t.mastered;
+  document.getElementById('statLearning').textContent=t.learning;
+  document.getElementById('statNeeds').textContent=t.needs_work;
+  document.getElementById('statQuizzes').textContent=state.stats.quizzesTaken;
+  document.getElementById('statStreak').textContent=state.stats.currentStreak;
+  document.getElementById('statBestStreak').textContent=state.stats.bestStreak;
+  document.getElementById('statAccuracy').textContent=state.stats.quizTotal>0?Math.round(state.stats.quizCorrect/state.stats.quizTotal*100)+'%':'—';
+  const mp=Math.round(t.mastered/total*100),lp=Math.round(t.learning/total*100),np=Math.round(t.needs_work/total*100);
+  document.getElementById('progressMastered').style.width=mp+'%';
+  document.getElementById('progressLearning').style.width=lp+'%';
+  document.getElementById('progressNeeds').style.width=np+'%';
+  document.getElementById('masteryPct').textContent=mp+'% mastered';
+}
+
+function resetStats() {
+  if(!confirm('Reset all progress and statistics?'))return;
+  state={mastery:{},stats:{quizCorrect:0,quizTotal:0,quizzesTaken:0,currentStreak:0,bestStreak:0,examScores:[]}};
+  saveState();updateStats();showToast('Stats reset','error');
+}
+
+document.getElementById('globalSearch').addEventListener('input',function(){
+  const val=this.value.trim().toLowerCase();
+  const results=document.getElementById('searchResults');
+  if(!val){results.classList.remove('active');return;}
+  const matches=CODES.filter(c=>c.code.toLowerCase().includes(val)||c.meaning.toLowerCase().includes(val)).slice(0,8);
+  if(!matches.length){results.classList.remove('active');return;}
+  results.innerHTML=matches.map(c=>`<div class="search-result-item" onclick="goToCard('${c.code}')"><span class="search-result-code">${c.code}</span><span class="search-result-desc">${c.meaning}</span></div>`).join('');
+  results.classList.add('active');
+});
+
+document.addEventListener('click',e=>{if(!e.target.closest('.header-search'))document.getElementById('searchResults').classList.remove('active');});
+
+function goToCard(code) {
+  const idx=deck.findIndex(c=>c.code===code);
+  if(idx>=0){cardIdx=idx;renderCard();switchScreen('flashcard');}
+  document.getElementById('globalSearch').value='';
+  document.getElementById('searchResults').classList.remove('active');
+}
+
+function exportProgress() {
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='mpd10_progress.json';a.click();
+  URL.revokeObjectURL(url);showToast('Progress exported ✓','success');
+}
+
+function importProgress(event) {
+  const file=event.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{try{const p=JSON.parse(e.target.result);if(p.mastery)state.mastery=p.mastery;if(p.stats)state.stats=Object.assign(state.stats,p.stats);saveState();renderCard();showToast('Progress imported ✓','success');}catch(err){showToast('Invalid file','error');}};
+  reader.readAsText(file);event.target.value='';
+}
+
+let toastTimer=null;
+function showToast(msg,type='') {
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast show'+(type?' '+type:'');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+document.addEventListener('keydown',e=>{
+  const active=document.querySelector('.screen.active').id;
+  if(active==='screen-flashcard'){
+    if(e.code==='Space'){e.preventDefault();flipCard();}
+    if(e.code==='ArrowRight')nextCard();
+    if(e.code==='ArrowLeft')prevCard();
+    if(e.key==='s'||e.key==='S')shuffleDeck();
+  }
+  if(e.key==='q'||e.key==='Q')switchScreen('quiz');
+  if(e.key==='f'||e.key==='F')switchScreen('flashcard');
+});
+
+loadState();
+deck=[...CODES];
+renderCard();
+</script>
+</body>
+</html>
